@@ -49,4 +49,13 @@ public class LibraryUnitTests {
         assertTrue(res.startsWith("ERROR"));
     }
 
+    @Test
+    void testReportGeneration() {
+        LibraryManager manager = new LibraryManager();
+        manager.addBook("111", "Java Basics", "Author A", "STANDARD");
+        String csv = manager.generateReport("CSV");
+        assertTrue(csv.contains("ISBN,Title,Category,Status"));
+        assertTrue(csv.contains("111,Java Basics,STANDARD,AVAILABLE"));
+    }
+
 }
