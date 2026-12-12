@@ -32,21 +32,21 @@ public abstract class Member {
         public StudentMember(String id, String name, String contact, String channel) { super(id, name, contact, channel); }
         @Override public int getMaxLoans() { return 3; }
         @Override public boolean canBookStudyRoom() { return true; }
-        @Override public FeeCalculationStrategy getFeeStrategy() { return new StudentFeeStrategy(); }
+        @Override public FeeCalculationStrategy getFeeStrategy() { return new MemberFeeStrategies.StudentFeeStrategy(); }
     }
 
     public static class FacultyMember extends Member {
         public FacultyMember(String id, String name, String contact, String channel) { super(id, name, contact, channel); }
         @Override public int getMaxLoans() { return 10; }
         @Override public boolean canBookStudyRoom() { return true; }
-        @Override public FeeCalculationStrategy getFeeStrategy() { return new FacultyFeeStrategy(); }
+        @Override public FeeCalculationStrategy getFeeStrategy() { return new MemberFeeStrategies.FacultyFeeStrategy(); }
     }
 
     public static class GuestMember extends Member {
         public GuestMember(String id, String name, String contact, String channel) { super(id, name, contact, channel); }
         @Override public int getMaxLoans() { return 1; }
         @Override public boolean canBookStudyRoom() { return false; }
-        @Override public FeeCalculationStrategy getFeeStrategy() { return new GuestFeeStrategy(); }
+        @Override public FeeCalculationStrategy getFeeStrategy() { return new MemberFeeStrategies.GuestFeeStrategy(); }
     }
 }
 
