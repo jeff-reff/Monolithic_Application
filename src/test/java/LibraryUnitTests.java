@@ -39,4 +39,14 @@ public class LibraryUnitTests {
         assertTrue(res.startsWith("ERROR"));
     }
 
+    @Test
+    void testGuestCannotBookStudyRoom() {
+        LibraryManager manager = new LibraryManager();
+        manager.addStudyRoom("R1", "Pod 1", 4);
+        manager.registerMember("G1", "Guest", "g@test.com", "999", "GUEST", "EMAIL");
+
+        String res = manager.bookStudyRoom("G1", "R1", "10:00-11:00");
+        assertTrue(res.startsWith("ERROR"));
+    }
+
 }
