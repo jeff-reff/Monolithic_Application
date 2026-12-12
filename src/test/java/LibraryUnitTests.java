@@ -7,11 +7,26 @@ public class LibraryUnitTests {
 
     @Test
     void testLateFeeCalculation() {
-        LibraryManager mgr = new LibraryManager();
-        assertEquals(0.0, mgr.calculateLateFee("STUDENT", "STANDARD", 10), 0.001);
-        assertEquals(2.0, mgr.calculateLateFee("STUDENT", "STANDARD", 18), 0.001);
-        assertEquals(1.25, mgr.calculateLateFee("FACULTY", "STANDARD", 35), 0.001);
-        assertEquals(6.0, mgr.calculateLateFee("GUEST", "RARE", 10), 0.001);
+        LibraryManager manager = new LibraryManager();
+        assertEquals(0.0, manager.calculateLateFee("STUDENT", "STANDARD", 10), 0.001);
+        assertEquals(2.0, manager.calculateLateFee("STUDENT", "STANDARD", 18), 0.001);
+        assertEquals(1.25, manager.calculateLateFee("FACULTY", "STANDARD", 35), 0.001);
+        assertEquals(6.0, manager.calculateLateFee("GUEST", "RARE", 10), 0.001);
+    }
+
+    @Test
+    void testBorrowAndReturnBook() {
+        LibraryManager manager = new LibraryManager();
+        manager.addBook("111", "Java Basics", "Author A", "STANDARD");
+        manager.registerMember("M1", "Alice", "a@test.edu", "123", "STUDENT", "EMAIL");
+
+        String borrowRes = manager.borrowBook("M1", "111");
+        assertTrue(borrowRes.startsWith("SUCCESS"));
+        assertEquals("BORROWED", manager.findBook("111").status);
+
+        String returnRes = manager.returnBook("111", 16);
+        assertTrue(returnRes.contains("Late fee: $1.00"));
+        assertEquals("AVAILABLE", manager.findBook("111").status);
     }
 
 }
