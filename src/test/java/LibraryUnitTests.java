@@ -29,4 +29,14 @@ public class LibraryUnitTests {
         assertEquals("AVAILABLE", manager.findBook("111").status);
     }
 
+    @Test
+    void testReferenceBookCannotBeBorrowed() {
+        LibraryManager manager = new LibraryManager();
+        manager.addBook("222", "Encyclopedia", "Editor", "REFERENCE");
+        manager.registerMember("M1", "Alice", "a@test.edu", "123", "STUDENT", "EMAIL");
+
+        String res = manager.borrowBook("M1", "222");
+        assertTrue(res.startsWith("ERROR"));
+    }
+
 }
