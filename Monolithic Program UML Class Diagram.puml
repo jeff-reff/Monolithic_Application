@@ -1,0 +1,76 @@
+@startuml
+'https://plantuml.com/class-diagram
+
+    class LibraryDriver {
+        +main(args: String[])
+        +seedData(facade: LibraryFacade)
+    }
+    class LibraryFacade {
+        -catalog: Map~String, BookContext~
+        -members: Map~String, Member~
+        -eventManager: LibraryEventManager
+        +borrowBook(memberId, isbn) String
+        +returnBook(isbn, daysKept) double
+        +bookStudyRoom(memberId, roomId, slot) String
+        +generateReport(format) String
+    }
+    class MemberFactory {
+        +createMember(type, id, name, contact, channel)$ Member
+    }
+    class Member {
+        <<abstract>>
+        +getMaxLoans()* int
+        +canBookStudyRoom()* boolean
+        +getFeeStrategy()* FeeCalculationStrategy
+    }
+    class StudentMember
+    class FacultyMember
+    class GuestMember
+    class FeeCalculationStrategy {
+        <<interface>>
+        +calculateFee(daysKept: int) double
+    }
+    class RareBookFeeDecorator {
+        -wrapped: FeeCalculationStrategy
+        +calculateFee(daysKept: int) double
+    }
+    class BookContext {
+        -state: BookState
+        +borrow(member: Member)
+        +returnBook()
+    }
+    class BookState {
+        <<interface>>
+        +borrow(book: BookContext, member: Member)
+        +returnBook(book: BookContext)
+    }
+    class AvailableState
+    class BorrowedState
+    class LibraryEventManager {
+        -listeners: List~LibraryEventListener~
+        +subscribe(listener: LibraryEventListener)
+        +notifyAll(member: Member, message: String)
+    }
+    class ReportBuilder {
+        +withTitle(title: String) ReportBuilder
+        +withFormat(format: String) ReportBuilder
+        +addBooks(books: List~BookContext~) ReportBuilder
+        +build() String
+    }
+
+
+    LibraryDriver --> LibraryFacade
+    LibraryFacade --> MemberFactory : creates members
+    LibraryFacade --> BookContext : manages
+    LibraryFacade --> LibraryEventManager : notifies
+    LibraryFacade --> ReportBuilder : builds reports
+    Member <|-- StudentMember
+    Member <|-- FacultyMember
+    Member <|-- GuestMember
+    Member --> FeeCalculationStrategy
+    FeeCalculationStrategy <|.. RareBookFeeDecorator
+    BookContext o-- BookState
+    BookState <|.. AvailableState
+    BookState <|.. BorrowedState
+
+@enduml
