@@ -17,6 +17,59 @@ public class LibraryDriver {
         int port = 8081;
         HttpServer server = HttpServer.create(new InetSocketAddress(port), 0);
 
+        server.createContext("/", exchange -> {
+            if (!"/".equals(exchange.getRequestURI().getPath())) {
+                sendResponse(exchange, 404, "Not Found");
+                return;
+            }
+            String html = """
+                <!DOCTYPE html>
+                <html>
+                <body style="font-family: sans-serif; max-width: 700px; margin: 24px auto;">
+                  <h2>Library Monolith Tester</h2>
+                  <p>
+                    Member: <select id="m">
+                      <option value="M1">M1 (Alice - Student)</option>
+                      <option value="M2">M2 (Dr. Bob - Faculty)</option>
+                      <option value="M3">M3 (Charlie - Guest)</option>
+                    </select>
+                    Book: <select id="b">
+                      <option value="978-0134685991">Effective Java (Standard)</option>
+                      <option value="978-0201633610">Design Patterns (Rare)</option>
+                      <option value="978-0132350884">Clean Code (Reference)</option>
+                    </select>
+                  </p>
+                  <p>
+                    <button onclick="call('POST','/api/borrow?memberId='+m.value+'&isbn='+b.value)">Borrow Book</button>
+                    Days kept: <input id="d" type="number" value="18" style="width:55px">
+                    <button onclick="call('POST','/api/return?isbn='+b.value+'&days='+d.value)">Return Book</button>
+                    <button onclick="call('POST','/api/rooms/book?memberId='+m.value+'&roomId=R101&slot=14:00-16:00')">Book Room R101</button>
+                  </p>
+                  <pre id="out" style="background:#f4f4f4; padding:12px;"></pre>
+                  <h3>Live Inventory</h3>
+                  <pre id="inv" style="background:#f4f4f4; padding:12px;"></pre>
+                  <script>
+                    async function refresh() {
+                      inv.textContent = await (await fetch('/api/books')).text();
+                    }
+                    async function call(method, url) {
+                      const res = await fetch(url, { method });
+                      out.textContent = res.status + ' -> ' + await res.text();
+                      refresh();
+                    }
+                    refresh();
+                  </script>
+                </body>
+                </html>
+                """;
+            byte[] bytes = html.getBytes(StandardCharsets.UTF_8);
+            exchange.getResponseHeaders().set("Content-Type", "text/html; charset=UTF-8");
+            exchange.sendResponseHeaders(200, bytes.length);
+            try (OutputStream os = exchange.getResponseBody()) {
+                os.write(bytes);
+            }
+        });
+
         server.createContext("/api/books", exchange -> {
             if ("GET".equals(exchange.getRequestMethod())) {
                 sendResponse(exchange, 200, manager.generateReport("TEXT"));
