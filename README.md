@@ -13,3 +13,9 @@
   5. Builder: replaces the StringBuilder concatenation in generateReport() and separates the report configuration from the rest of the logic; appears in ReportBuilder class
   6. Decorator: replaces the if statements that check for rare books and wraps the member base fee calculation to apply the rare book surcharge without changing any base strategies; appears in RareBookFeeDecorator()
   7. Facade: replaces LibraryDriver talking directly to LibraryManager, which allows the HTTP layer to have a clean API over the members, catalog, state transitions, events, and fees; appears in LibraryFacade()
+
+
+Refactoring:
+ - Before: Essentially all the business logic was inside the LibraryManager class. It utilized string based checks, nested if/else chains, fee calculations, notification channels, and report formatting. The LibraryDriver class also directly called the LibraryManager class, meaning that any change to fees, members, or notifications required changing the manager class.
+   
+ - After: The application was decomposed into single responsibility components behind the LibraryFacade. Utilizing the design patterns mentioned above to separate each distinct responsibility from the others. This is better for managing future changes or implementation to the application in the future, while also making the code easier to understand. This also allows for better testing as each pattern can be tested independently from one another, making it easier to find the source of any issues.
